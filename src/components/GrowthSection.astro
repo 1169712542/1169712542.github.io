@@ -1,0 +1,33 @@
+---
+import site from '../data/site.json';
+
+const statusLabel: Record<string, string> = { planned: '计划中', 'in-progress': '进行中' };
+---
+
+<section id="growth" class="content-section section-wrap">
+  <div class="section-heading">
+    <p class="eyebrow">03 / IN PROGRESS</p>
+    <h2>持续成长</h2>
+  </div>
+  <p class="growth-intro">研究生阶段的职业准备与能力补充，按计划逐步推进。</p>
+  <div class="growth-list">
+    {site.growth.map((item, index) => (
+      <article class="growth-item">
+        <span class="growth-number">0{index + 1}</span>
+        <div class="growth-main"><h3>{item.label}</h3><p>{item.detail}</p></div>
+        <span class="growth-status">{statusLabel[item.status]}</span>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .growth-intro { color: var(--muted); font-size: 14px; line-height: 1.8; }
+  .growth-list { margin-top: 28px; border-top: 1px solid var(--line); }
+  .growth-item { display: grid; grid-template-columns: 55px minmax(0, 1fr) auto; align-items: start; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .growth-number { padding-top: 2px; color: var(--accent); font: 11px ui-monospace, monospace; }
+  .growth-main h3 { margin: 0 0 5px; font-size: 15px; }
+  .growth-main p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+  .growth-status { color: var(--muted); font-size: 11px; }
+  @media (max-width: 520px) { .growth-item { grid-template-columns: 32px 1fr; gap: 12px; } .growth-status { grid-column: 2; } }
+</style>

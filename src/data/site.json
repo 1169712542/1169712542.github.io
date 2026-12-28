@@ -1,0 +1,43 @@
+{
+  "education": "软件工程本科 · 即将进入计算机专业研究生阶段",
+  "expertise": [
+    {
+      "category": "计算机基础",
+      "label": "408 相关知识",
+      "description": "对计算机组成原理、操作系统、计算机网络与数据结构等相关知识点较熟悉。",
+      "status": "current"
+    },
+    {
+      "category": "数学基础",
+      "label": "高等数学 · 线性代数 · 概率论",
+      "description": "对计算机学习常用的数学基础较熟悉。",
+      "status": "current"
+    },
+    {
+      "category": "开发实践",
+      "label": "Android 开发",
+      "description": "具备安卓应用开发能力。",
+      "status": "current"
+    },
+    {
+      "category": "AI 应用",
+      "label": "将 AI 用于实际应用",
+      "description": "会应用 AI，持续探索它在学习与开发中的用法。",
+      "status": "current"
+    },
+    {
+      "category": "技术接触",
+      "label": "Java · Python · Linux · Spring",
+      "description": "本科阶段有过接触，计划在研究生阶段回顾并系统整理。",
+      "status": "exposure"
+    }
+  ],
+  "projects": [],
+  "growth": [
+    { "label": "Java · Python · Linux · Spring", "detail": "回顾本科阶段接触的内容，整理成体系。", "status": "planned" },
+    { "label": "Vue · Docker", "detail": "系统学习并通过小型实践巩固。", "status": "planned" },
+    { "label": "算法", "detail": "持续刷题，训练问题分析与实现能力。", "status": "planned" },
+    { "label": "英语口语", "detail": "规律练习表达与交流。", "status": "planned" }
+  ],
+  "contactLinks": []
+}

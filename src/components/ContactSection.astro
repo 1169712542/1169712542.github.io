@@ -1,0 +1,16 @@
+---
+import site from '../data/site.json';
+
+interface ContactLink { label: string; href: string }
+const links = site.contactLinks as ContactLink[];
+---
+
+<section id="contact" class="contact-section section-wrap">
+  <p class="eyebrow">GET IN TOUCH</p>
+  <h2>保持联系</h2>
+  {links.length ? (
+    <ul class="contact-links">
+      {links.map((link) => <li><a href={link.href}>{link.label} <span aria-hidden="true">↗</span></a></li>)}
+    </ul>
+  ) : <p>联系渠道和公开资料将在整理后补充。</p>}
+</section>

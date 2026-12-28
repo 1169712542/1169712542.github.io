@@ -1,0 +1,48 @@
+---
+import site from '../data/site.json';
+
+interface Project {
+  title: string;
+  summary: string;
+  stack?: string[];
+  href?: string;
+}
+
+const projects = site.projects as Project[];
+---
+
+<section id="projects" class="content-section section-wrap">
+  <div class="section-heading">
+    <p class="eyebrow">02 / SELECTED WORK</p>
+    <h2>项目实践</h2>
+  </div>
+  {projects.length ? (
+    <div class="project-grid">
+      {projects.map((project) => (
+        <article class="project-card">
+          <p class="project-stack">{project.stack?.join(' · ') ?? '项目实践'}</p>
+          <h3>{project.title}</h3>
+          <p>{project.summary}</p>
+          {project.href && <a href={project.href}>查看项目 <span aria-hidden="true">↗</span></a>}
+        </article>
+      ))}
+    </div>
+  ) : <div class="project-empty"><span class="empty-mark">+</span><div><strong>项目记录正在整理</strong><p class="section-empty">这里会收录可复现的开发实践、设计取舍与阶段性成果。</p></div><span class="empty-index">COMING INTO FOCUS</span></div>}
+</section>
+
+<style>
+  .project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .project-card { min-height: 220px; padding: 29px; background: var(--paper); border: 1px solid var(--line); transition: transform .25s ease, box-shadow .25s ease; }
+  .project-card:hover { transform: translateY(-3px); box-shadow: 0 14px 36px #17251d0c; }
+  .project-card h3 { margin: 0 0 10px; font-size: 21px; letter-spacing: -.04em; }
+  .project-card p { color: var(--muted); font-size: 13px; line-height: 1.85; }
+  .project-card .project-stack { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+  .project-card a { font-size: 12px; font-weight: 650; text-decoration: none; }
+  .project-empty { min-height: 142px; display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 24px 27px; border: 1px solid var(--line); background: linear-gradient(120deg, #fafaf6, #f0f1eb); }
+  .empty-mark { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #c9d1c8; border-radius: 50%; color: var(--accent); font: 24px/1 var(--mono); }
+  .project-empty strong { font-size: 15px; font-weight: 600; }
+  .project-empty .section-empty { margin: 7px 0 0; font-size: 12px; }
+  .empty-index { color: #89938a; font: 9px var(--mono); letter-spacing: .08em; }
+  @media (max-width: 720px) { .project-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .project-empty { grid-template-columns: 42px 1fr; gap: 14px; padding: 20px; } .empty-index { display: none; } }
+</style>

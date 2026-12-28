@@ -1,0 +1,47 @@
+---
+import site from '../data/site.json';
+
+const grouped = [...new Set(site.expertise.map((item) => item.category))].map((category) => ({
+  category,
+  items: site.expertise.filter((item) => item.category === category),
+}));
+const statusLabel: Record<string, string> = { current: '现有基础', exposure: '本科阶段接触', planned: '计划学习' };
+---
+
+<section id="expertise" class="content-section section-wrap">
+  <div class="section-heading">
+    <p class="eyebrow">01 / EXPERTISE</p>
+    <h2>专业能力</h2>
+  </div>
+  <div class="expertise-grid">
+    {grouped.map(({ category, items }) => (
+      <article class="expertise-card">
+        <p class="card-kicker">{category}</p>
+        {items.map((item) => (
+          <div class="expertise-item">
+            <div class="item-title-row">
+              <h3>{item.label}</h3>
+              <span class:list={['skill-status', `status-${item.status}`]}>{statusLabel[item.status]}</span>
+            </div>
+            <p>{item.description}</p>
+          </div>
+        ))}
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .expertise-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+  .expertise-card { grid-column: span 6; min-height: 198px; padding: 26px 28px 28px; background: var(--paper); border: 1px solid var(--line); position: relative; transition: transform .25s ease, box-shadow .25s ease; }
+  .expertise-card:hover { transform: translateY(-3px); box-shadow: 0 14px 36px #17251d0c; }
+  .expertise-card::before { content: ''; position: absolute; inset: 0 auto auto 0; width: 44px; height: 3px; background: var(--accent); }
+  .card-kicker { color: var(--accent); font: 500 10px var(--mono); letter-spacing: .06em; }
+  .expertise-item + .expertise-item { margin-top: 19px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .item-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  h3 { margin: 0; font-size: 15px; line-height: 1.55; }
+  .expertise-item p { margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.85; }
+  .skill-status { flex: 0 0 auto; padding: 5px 8px; color: var(--muted); background: #f0f0eb; font: 9px var(--mono); }
+  .status-current { color: var(--accent); background: #e7eee7; }
+  @media (max-width: 720px) { .expertise-grid { grid-template-columns: 1fr; } .expertise-card { grid-column: 1; min-height: 0; } }
+</style>
