@@ -1,9 +1,17 @@
 {
-  "education": "软件工程本科 · 即将进入计算机专业研究生阶段",
+  "profile": {
+    "name": "欧阳翊文",
+    "nickname": "Kerry",
+    "avatar": "",
+    "headline": "计算机与数学基础",
+    "focus": "软件开发与 AI 应用",
+    "intro": "我对计算机系统、网络和数据结构较熟悉，具备 Android 应用开发能力，也会使用 AI 工具。这里记录我的学习、开发实践与写作练习。"
+  },
+  "education": "软件工程本科",
   "expertise": [
     {
       "category": "计算机基础",
-      "label": "408 相关知识",
+      "label": "计算机必备知识",
       "description": "对计算机组成原理、操作系统、计算机网络与数据结构等相关知识点较熟悉。",
       "status": "current"
     },
@@ -28,7 +36,7 @@
     {
       "category": "技术接触",
       "label": "Java · Python · Linux · Spring",
-      "description": "本科阶段有过接触，计划在研究生阶段回顾并系统整理。",
+      "description": "本科阶段有过接触，计划逐个回顾并系统整理。",
       "status": "exposure"
     }
   ],
@@ -39,5 +47,8 @@
     { "label": "算法", "detail": "持续刷题，训练问题分析与实现能力。", "status": "planned" },
     { "label": "英语口语", "detail": "规律练习表达与交流。", "status": "planned" }
   ],
-  "contactLinks": []
+  "contactLinks": [
+    { "label": "邮箱", "handle": "kerryjingzhou@gmail.com" },
+    { "label": "GitHub", "handle": "1169712542", "href": "https://github.com/1169712542" }
+  ]
 }

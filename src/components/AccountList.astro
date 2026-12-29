@@ -1,0 +1,33 @@
+---
+import site from '../data/site.json';
+import { publicContacts } from '../data/profile.mjs';
+const accounts: { label: string; handle: string; href: string }[] = publicContacts(site.contactLinks);
+---
+{accounts.length > 0 && (
+  <ul class="accounts" aria-label="公开账号与联系方式">
+    {accounts.map(({ label, handle, href }) => (
+      <li>
+        {href ? (
+          <a href={href}>
+            <span>{label}</span>
+            {handle && <strong>{handle}</strong>}
+            <span aria-hidden="true">↗</span>
+          </a>
+        ) : (
+          <div><span>{label}</span><strong>{handle}</strong></div>
+        )}
+      </li>
+    ))}
+  </ul>
+)}
+<style>
+  .accounts { margin: 0; padding: 0; list-style: none; }
+  li { border-top: 1px solid var(--account-line, var(--line)); }
+  li > * { display: flex; gap: 12px; align-items: center; min-height: 44px; padding: 9px 0; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; text-decoration: none; }
+  li > * > span:first-child { flex: none; max-width: 42%; color: var(--account-label, #56655e); }
+  strong { min-width: 0; text-wrap: balance; font-weight: 500; margin-left: auto; text-align: right; user-select: all; }
+  [aria-hidden] { flex: none; color: var(--account-icon, var(--accent)); font-size: 16px; }
+  a > span:first-child:nth-last-child(2) { margin-right: auto; max-width: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  a:focus-visible { outline-color: currentColor; }
+</style>

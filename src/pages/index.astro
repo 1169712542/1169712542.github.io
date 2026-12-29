@@ -36,4 +36,5 @@ import ContactSection from '../components/ContactSection.astro';
       <span>持续学习，持续记录。</span>
     </footer>
   </div>
+  {import('../components/CosmicOverlay.astro').then(({ default: Overlay }) => <Overlay />)}
 </SiteLayout>
