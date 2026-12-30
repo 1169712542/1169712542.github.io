@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import settings from '../data/settings.json';
 
 interface Props {
   title?: string;
@@ -7,8 +8,8 @@ interface Props {
 }
 
 const {
-  title = '个人博客 | 计算机专业学习与实践',
-  description = '记录计算机基础、软件开发实践与持续成长。',
+  title = settings.title,
+  description = settings.description,
 } = Astro.props;
 ---
 

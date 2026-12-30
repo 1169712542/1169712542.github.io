@@ -1,67 +1,119 @@
-# 个人博客
+# Kerry Blog · 个人博客与本地工作台
 
-Astro 静态博客。页面内容都在项目文件中维护，构建后可部署到 Cloudflare Pages、GitHub Pages 等静态托管服务。
+[访问博客](https://1169712542.github.io/) · [快速开始](#快速开始) · [发布到自己的-github-pages](#发布到自己的-github-pages) · [开发与构建](#开发与构建)
 
-## 日常修改
+这是一个用 Astro 5 构建的静态个人博客，用来展示专业能力、项目实践、学习计划和文章。配套的 **Kerry Studio** 在本机浏览器中运行，可以通过表单改资料、换头像、写文章，并在发布前预览实际页面。
 
-### 首屏个人名片
+首页有两种浏览方式。默认的地面模式按板块展示内容。点击右上角的开关进入宇宙模式，横向拖动可旋转卫星轨道，点击卫星或全息面板可查看详情，按 Esc 返回轨道。两种模式共用一份内容。
 
-打开 `src/data/site.json`，只填写愿意公开的信息。推送到 `main` 后 GitHub Actions 会自动发布。
+## 快速开始
 
-- `profile.name` 填姓名，`profile.nickname` 填网名。只填网名也可以，两项留空时显示「关于我」。
-- 换头像时，直接用新照片覆盖项目根目录的 `picture/avatar.jpg`，保持小写文件名和 JPG 格式，建议使用方形图片。无需修改 `site.json`。只有这张图会作为头像引入。缺少它时才读取 `profile.avatar` 指定的 `public` 文件，仍无图片则显示默认山景。
-- 首次发布要将名片相关源码和 `picture/avatar.jpg` 一起提交。此后只需提交这张新图并推送到 `main`，等待 GitHub Actions 完成。图片内容有变化时，构建会自动更新头像地址。直接查看本地 `dist` 前需重新运行 `npm run build`。
-- `profile.headline`、`profile.focus`、`profile.intro` 控制首屏标题两行和简介，`education` 控制名片中的教育背景。
-- `contactLinks` 同时更新首屏和页尾。每项用 `label` 填平台名称，`handle` 填要显示的账号，`href` 填完整主页链接或 `mailto:` 邮件链接。只填账号会显示可复制的文字，账号和链接均留空则隐藏该行。可自行增删平台。
-- 本地运行 `npm run build` 后，双击 `dist/index.html` 审查。发布前请确认 `public` 中的文件均可公开。
+准备好 [Node.js](https://nodejs.org/)（建议使用 22 或 24 的 LTS 版本，含 npm）。克隆仓库和发布网站还需要 [Git](https://git-scm.com/)。
 
-### 修改个人介绍、专业能力、项目、成长计划和联系方式
+**如果你要搭建自己的博客**，先在 GitHub 上 Fork 本仓库，再从自己的仓库点击 **Code** 复制地址并克隆。这样工作台默认指向你的仓库。只想本地体验，可以直接克隆原仓库。
 
-编辑 `src/data/site.json`。这个文件集中放置首页会经常更新的信息：
+```sh
+git clone https://github.com/1169712542/1169712542.github.io.git kerry-blog
+cd kerry-blog
+```
 
-- `education` 是首页身份介绍。
-- `expertise` 是专业能力。每项的 `status` 可用 `current`（现有基础）或 `exposure`（接触经历）。
-- `projects` 是项目列表，每个项目可填写 `title`、`summary`、`stack` 和 `href`。
-- `growth` 是成长计划，`status` 可用 `planned` 或 `in-progress`。
-- `contactLinks` 是公开联系入口，可添加 `{ "label": "GitHub", "href": "https://..." }`。
+进入项目根目录后，任选一种方式启动。
 
-### 添加文章
+- **Windows** 直接双击 [启动博客管理.cmd](./启动博客管理.cmd)。首次缺少依赖时，脚本会联网安装，然后打开默认浏览器。
+- **Windows、macOS 或 Linux** 在终端执行以下命令。首次使用或依赖变更时运行 `npm ci`，日常只需运行 `npm run studio`。
 
-在 `src/content/writing/` 新建 Markdown 文件，例如 `my-note.md`：
+```sh
+npm ci
+npm run studio
+```
+
+工作台和预览服务只监听本机 `127.0.0.1`。使用时保留启动窗口。浏览器没有自动打开时，复制终端显示的完整地址，包括 `#` 后的访问标识。请勿分享这个地址。退出前先保存，再在终端按 Ctrl+C。
+
+## 用 Kerry Studio 维护博客
+
+左侧选择板块，中间编辑，右侧查看桌面或手机效果。预览使用独立的临时目录，可以在保存前试用宇宙模式，也可以点击 **新窗口查看**。
+
+| 想修改的内容 | 工作台入口 | 操作提示 |
+| --- | --- | --- |
+| 头像、姓名、网名、教育背景、首屏介绍 | 个人资料 | 拖入照片后可平移和缩放，保存会用 512 × 512 的 JPG 覆盖原头像 |
+| 知识结构和技术栈 | 专业能力 | 同一分类下的条目会合并展示，可拖动手柄或点击箭头排序 |
+| 项目介绍、技术标签和链接 | 项目实践 | 输入技术名称后按回车添加标签，项目链接可以留空 |
+| 学习计划与进度 | 持续成长 | 可设为计划中、进行中或已完成 |
+| 文章和本地草稿 | 文章管理 | 用 Markdown 写作，切换到正文预览检查排版 |
+| 邮箱、社交账号与主页链接 | 联系方式 | 同时更新名片、页尾和宇宙模式。只填账号可显示为可复制的文字 |
+| 网站标题、搜索摘要、导航、页脚和宇宙模式 | 网站设置 | 可关闭宇宙模式，或分别调整地球与卫星的转速 |
+
+点击 **保存到本地** 或按 Ctrl+S 会更新项目文件，线上博客仍保持原样。**放弃修改** 会重新读取本地文件，已经暂存的草稿会保留。工作台没有自动备份或版本恢复功能。
+
+### 从草稿到公开文章
+
+1. 点击 **新建文章**。默认勾选「仅存为本地草稿」，停止输入片刻后会自动暂存。已有公开文章的修改需要手动保存。
+2. 填好标题、摘要、日期和文章地址，例如 `my-first-note`。地址只能使用小写英文字母、数字和连字符，且应以字母或数字开头。
+3. 准备公开时取消草稿勾选，点击 **保存到本地**。工作台生成 Markdown 文件，首页按发布日期排列文章。完成发布后，读者才能看到更新。
+
+改地址会改变文章链接，发布时请同时勾选旧文件删除和新文件新增。将公开文章改回草稿或删除后，保存会移除原 Markdown 文件，发布这项删除后才会从线上下架。已提交的内容仍可能存在于 Git 历史中。
+
+## 发布到自己的 GitHub Pages
+
+### 首次配置
+
+1. 在自己的仓库中打开 **Settings → Pages**，将 **Build and deployment → Source** 设为 **GitHub Actions**。如果 Fork 后工作流处于停用状态，在 **Actions** 页面检查并启用工作流。
+2. 配置本机 Git 提交身份和 GitHub 推送权限。运行 `git remote -v` 核对推送地址，运行 `git branch -vv` 确认当前分支是跟踪远程 `main` 的本地 `main`，通常显示为 `[origin/main]`。
+3. 在工作台中替换原作者的姓名、头像、邮箱、社交账号和个人经历，检查示例文章、网站标题及 `public/` 下的公开资源。确认预览无误后再发布。
+
+### 日常发布
+
+1. **发布网站** 会先保存尚未保存的编辑，再列出目标仓库、待发布文件和已有的本地提交。工作台会预选经它保存的文件。请按文件核对，例如个人资料和联系方式都在同一个 `site.json` 中，勾选它就会提交该文件的全部改动。
+2. **运行检查** 会在独立目录中组合当前 Git 提交与勾选的文件，校验资料、文章和头像，运行 Astro 检查与构建，并检查生成页面引用的本地文件。外部链接只校验格式。修改勾选范围后需要重新检查。
+3. **确认发布并推送** 会提交所选文件，将本地 `main` 上尚未推送的提交一并推送。GitHub 随后运行 [部署工作流](./.github/workflows/deploy.yml)。在仓库的 **Actions** 页面查看部署结果，在 **Settings → Pages** 查看网站地址。
+
+> **推送成功和部署完成是两个步骤。** 工作台的「发布记录」保留本机最近 30 次推送结果。若已生成提交但推送失败，解决网络或登录问题后，重新打开发布窗口即可检查并重试。若远程分支有新提交，先同步仓库，工作台不会强制推送。
+
+## 哪些文件会公开
+
+GitHub 仓库保存项目源码，GitHub Pages 只部署工作流构建出的 `dist/`。把工作台源码提交到仓库后，其他人可以在自己的电脑上运行它。线上博客不会出现管理入口，克隆仓库也不会获得原仓库的写入权限。
+
+| 文件或目录 | 用途 | 公开范围 |
+| --- | --- | --- |
+| [`src/data/site.json`](./src/data/site.json)、[`src/data/settings.json`](./src/data/settings.json) | 个人资料和网站设置 | 提交后仓库读者可查看，相关内容会渲染到页面 |
+| [`picture/avatar.jpg`](./picture/avatar.jpg)、[`src/content/writing/`](./src/content/writing/) | 头像和公开文章 | 构建后可在网站查看 |
+| [`public/`](./public/) | 静态资源 | 原样复制到网站，即使页面没有链接也可能被访问 |
+| [`studio/`](./studio/)、[`启动博客管理.cmd`](./启动博客管理.cmd) | 本地工作台和启动脚本 | 可随源码提交，不会打包进网站 |
+| `.studio-local/` | 草稿、发布记录、待发布文件状态与临时预览 | [`.gitignore`](./.gitignore) 默认忽略，仅保存在本机 |
+
+**维护工作台源码**时，请通过 Git 单独提交工作台、启动脚本、README 和相关配置。工作台的「发布网站」只会为博客内容创建新提交。如果当前 Git 版本还没有 `settings.json`，首次发布还会要求一并提交相应的网站组件。任何推送到 `main` 的提交都会触发部署工作流。
+
+换电脑后可以重新克隆仓库并启动工作台。如需继续写未公开的草稿，请另外迁移 `.studio-local/drafts.json`，不要将其提交到公开仓库。
+
+## 开发与构建
+
+博客使用 Astro 5 生成静态 HTML。宇宙模式使用原生 JavaScript、Canvas 2D 和内联 SVG。工作台由本地 Node.js 服务读写项目文件，无需配置数据库或线上管理服务。
+
+| 命令 | 用途 |
+| --- | --- |
+| `npm run studio` | 启动本地工作台 |
+| `npm run dev` | 仅启动 Astro 博客开发服务器 |
+| `npm run check` | 检查 Astro 源码 |
+| `npm run build` | 构建到 `dist/` 并修正静态资源的相对路径 |
+| `npm test` | 运行站点与工作台测试，部分测试读取构建产物，请先构建 |
+
+构建完成后可以直接打开 `dist/index.html`，文章页面位于 `dist/writing/`。如使用 Cloudflare Pages，可直接上传构建后的 `dist/`，或连接 Git 仓库，将构建命令设为 `npm run build`、输出目录设为 `dist`。
+
+### 手动编辑内容
+
+- `site.json` 中的 `profile` 和 `education` 控制个人名片。只填写网名也可以。头像优先使用 `picture/avatar.jpg`，缺失时尝试 `profile.avatar` 指定的本地公开图片，最后使用默认山景。
+- `expertise` 的状态支持 `current`、`exposure`、`planned`。`growth` 的状态支持 `planned`、`in-progress`、`completed`。
+- `projects` 每项包含 `title`、`summary`，可选 `stack` 数组和 `href` 链接。`contactLinks` 每项包含平台名 `label`、显示账号 `handle` 和可选的主页或 `mailto:` 链接 `href`。
+- `settings.json` 中的 `cosmicEnabled` 控制宇宙模式开关。`orbitSpeed` 和 `globeSpeed` 分别控制卫星和地球的转速，范围为每秒 0 到 30 度。
+
+在 `src/content/writing/` 下新建 `my-first-note.md` 即可添加公开文章。文件开头需包含以下三个字段。
 
 ```markdown
 ---
-title: 文章标题
-description: 一句话摘要
-pubDate: 2027-01-01
+title: 第一篇学习笔记
+description: 记录一次从问题到解决方案的过程。
+pubDate: 2026-12-28
 ---
 
 在这里用 Markdown 写正文。
 ```
-
-### 本地预览
-
-```powershell
-npm install
-$env:ASTRO_TELEMETRY_DISABLED='1'
-npm run dev
-```
-
-## 发布到外网
-
-本项目生成纯静态文件，输出目录是 `dist`。发布需要一个托管服务账号或已配置的代码仓库。
-
-构建后的页面资源路径使用相对地址，既可以直接打开 `dist/index.html` 预览，也可以部署到静态托管服务。文章页面位于 `dist/writing/` 下。
-
-### Cloudflare Pages 手动发布
-
-1. 在本机运行 `npm run build`。
-2. 登录 Cloudflare，进入 Workers & Pages，创建 Pages 项目并选择 Direct Upload。
-3. 上传项目生成的 `dist` 目录。
-4. 发布后 Cloudflare 会提供一个 `*.pages.dev` 公网地址。之后更新内容时，重新构建并上传新的 `dist`。
-
-### 连接 Git 仓库自动发布
-
-把项目推送到 GitHub 或 GitLab 后，在 Cloudflare Pages 创建项目并连接该仓库。构建命令填写 `npm run build`，输出目录填写 `dist`。此后每次推送代码都会自动重新部署。
-
-也可以在托管服务的域名设置中绑定自己的域名。部署完成前，改动只会存在本地文件中，外网无法访问。

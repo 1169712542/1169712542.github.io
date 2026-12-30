@@ -1,17 +1,19 @@
 ---
+import settings from '../data/settings.json';
 import site from '../data/site.json';
 
-const statusLabel: Record<string, string> = { planned: '计划中', 'in-progress': '进行中' };
+const statusLabel: Record<string, string> = { planned: '计划中', 'in-progress': '进行中', completed: '已完成' };
+const growth: {label:string; detail:string; status:string}[] = site.growth;
 ---
 
 <section id="growth" class="content-section section-wrap">
   <div class="section-heading">
     <p class="eyebrow">03 / IN PROGRESS</p>
-    <h2>持续成长</h2>
+    <h2>{settings.growthTitle}</h2>
   </div>
-  <p class="growth-intro">研究生阶段的职业准备与能力补充，按计划逐步推进。</p>
+  <p class="growth-intro">{settings.growthIntro}</p>
   <div class="growth-list">
-    {site.growth.map((item, index) => (
+    {growth.map((item, index) => (
       <article class="growth-item">
         <span class="growth-number">0{index + 1}</span>
         <div class="growth-main"><h3>{item.label}</h3><p>{item.detail}</p></div>

@@ -1,4 +1,5 @@
 ---
+import settings from '../data/settings.json';
 import site from '../data/site.json';
 
 interface Project {
@@ -14,7 +15,7 @@ const projects = site.projects as Project[];
 <section id="projects" class="content-section section-wrap">
   <div class="section-heading">
     <p class="eyebrow">02 / SELECTED WORK</p>
-    <h2>项目实践</h2>
+    <h2>{settings.projectsTitle}</h2>
   </div>
   {projects.length ? (
     <div class="project-grid">
@@ -27,7 +28,7 @@ const projects = site.projects as Project[];
         </article>
       ))}
     </div>
-  ) : <div class="project-empty"><span class="empty-mark">+</span><div><strong>项目记录正在整理</strong><p class="section-empty">这里会收录可复现的开发实践、设计取舍与阶段性成果。</p></div><span class="empty-index">COMING INTO FOCUS</span></div>}
+  ) : <div class="project-empty"><span class="empty-mark">+</span><div><strong>{settings.projectEmptyTitle}</strong><p class="section-empty">{settings.projectEmptyText}</p></div><span class="empty-index">COMING INTO FOCUS</span></div>}
 </section>
 
 <style>

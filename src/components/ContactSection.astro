@@ -1,4 +1,5 @@
 ---
+import settings from '../data/settings.json';
 import site from '../data/site.json';
 import { publicContacts } from '../data/profile.mjs';
 import AccountList from './AccountList.astro';
@@ -8,7 +9,7 @@ const hasAccounts = publicContacts(site.contactLinks).length > 0;
 <section id="contact" class="contact-section section-wrap">
   <div>
     <p class="eyebrow">GET IN TOUCH</p>
-    <h2>保持联系</h2>
+    <h2>{settings.contactTitle}</h2>
   </div>
-  {hasAccounts ? <AccountList /> : <p>联系渠道和公开资料将在整理后补充。</p>}
+  {hasAccounts ? <AccountList /> : <p>{settings.contactEmpty}</p>}
 </section>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Kerry Studio · 个人博客工作台</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Kerry Studio"
+        ><span class="brand-mark">K</span><span>Kerry Studio<small>个人博客工作台</small></span></a
+      >
+      <div id="save-status" class="save-status">
+        <span class="status-dot"></span><span>正在连接本地项目</span>
+      </div>
+      <div class="top-actions">
+        <button id="undo-button" class="button secondary" type="button" disabled>放弃修改</button>
+        <button id="preview-button" class="button secondary" type="button">↗ <span>刷新预览</span></button>
+        <button id="save-button" class="button secondary" type="button">保存到本地</button>
+        <button id="publish-button" class="button primary" type="button">
+          发布网站 <span aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar" aria-label="工作台导航">
+        <div class="side-label">工作台</div>
+        <nav id="navigation"></nav>
+        <div class="side-bottom">
+          <div class="side-label">网站</div>
+          <nav id="extra-navigation"></nav>
+          <div class="version-chip"><span class="status-dot"></span> 仅本机可见</div>
+        </div>
+      </aside>
+      <main class="editor-pane">
+        <div id="editor"></div>
+      </main>
+      <aside class="preview-pane">
+        <div class="preview-head">
+          <div><strong>实时预览</strong><span id="preview-state">同步编辑内容</span></div>
+          <div class="device-switch" role="group" aria-label="预览设备">
+            <button class="device active" data-device="desktop" type="button" aria-pressed="true">
+              桌面
+            </button>
+            <button class="device" data-device="mobile" type="button" aria-pressed="false">手机</button>
+          </div>
+        </div>
+        <div id="preview-stage" class="preview-stage">
+          <div class="preview-loading">
+            <span class="loader"></span>
+            <p>正在准备实时预览</p>
+          </div>
+          <iframe id="preview-frame" title="网站实时预览" referrerpolicy="no-referrer"></iframe>
+        </div>
+        <div class="preview-foot">
+          <span>预览不会公开，保存后才会修改博客文件</span
+          ><button id="open-preview" class="text-button" type="button">新窗口查看 ↗</button>
+        </div>
+      </aside>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <dialog id="history-dialog" class="modal">
+      <form method="dialog" class="modal-card">
+        <button class="modal-close" aria-label="关闭" value="cancel">×</button>
+        <p class="eyebrow">PUBLISH / HISTORY</p>
+        <h2>发布记录</h2>
+        <p class="muted">本机保留最近 30 次推送结果。网站上线进度可在 GitHub Actions 中查看。</p>
+        <div id="history-list" class="git-card"></div>
+      </form>
+    </dialog>
+    <dialog id="publish-dialog" class="modal">
+      <form method="dialog" class="modal-card">
+        <button class="modal-close" aria-label="关闭" value="cancel">×</button>
+        <div class="modal-icon">↗</div>
+        <p class="eyebrow">PUBLISH / CHECK BEFORE PUSH</p>
+        <h2>发布前检查</h2>
+        <p class="muted">
+          勾选的文件将提交全部本地改动。首次发布会包含网站设置及配套页面，请核对清单。如需调整，返回编辑即可。
+        </p>
+        <div id="publish-git" class="git-card"></div>
+        <div id="publish-files" class="publish-files"></div>
+        <label class="field publish-message"
+          ><span>本次提交说明</span
+          ><input id="commit-message" maxlength="140" value="content: update blog from Studio"
+        /></label>
+        <section id="publish-log" class="publish-log" hidden>
+          <div class="log-head"><strong id="log-title">检查进度</strong><span id="log-status"></span></div>
+          <pre id="log-output" aria-live="polite"></pre>
+        </section>
+        <div class="modal-actions">
+          <button class="button secondary" value="cancel">返回编辑</button>
+          <button id="check-button" class="button primary" type="button">运行检查</button>
+          <button id="confirm-publish" class="button primary" type="button" hidden>确认发布并推送 ↗</button>
+        </div>
+        <p class="fine-print">
+          确认发布后会创建 Git 提交并推送到 GitHub main 分支，随后由 GitHub Actions
+          部署。此操作不会撤回其他已提交内容。
+        </p>
+      </form>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

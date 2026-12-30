@@ -1,9 +1,11 @@
 ---
+import settings from '../data/settings.json';
 import site from '../data/site.json';
 
-const grouped = [...new Set(site.expertise.map((item) => item.category))].map((category) => ({
+const expertise: {category:string; label:string; description:string; status:string}[] = site.expertise;
+const grouped = [...new Set(expertise.map((item) => item.category))].map((category) => ({
   category,
-  items: site.expertise.filter((item) => item.category === category),
+  items: expertise.filter((item) => item.category === category),
 }));
 const statusLabel: Record<string, string> = { current: '现有基础', exposure: '本科阶段接触', planned: '计划学习' };
 ---
@@ -11,7 +13,7 @@ const statusLabel: Record<string, string> = { current: '现有基础', exposure:
 <section id="expertise" class="content-section section-wrap">
   <div class="section-heading">
     <p class="eyebrow">01 / EXPERTISE</p>
-    <h2>专业能力</h2>
+    <h2>{settings.expertiseTitle}</h2>
   </div>
   <div class="expertise-grid">
     {grouped.map(({ category, items }) => (

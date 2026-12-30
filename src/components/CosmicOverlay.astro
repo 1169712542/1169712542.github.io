@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import site from '../data/site.json';
+import settings from '../data/settings.json';
 import { publicContacts } from '../data/profile.mjs';
 
 const writing = (await getCollection('writing'))
@@ -10,13 +11,13 @@ const writing = (await getCollection('writing'))
     description: data.description, href: './writing/' + id + '.html',
   }));
 const { expertise, projects, growth, contactLinks } = site;
-const payload = { expertise, projects, growth, writing, contactLinks: publicContacts(contactLinks) };
+const payload = { expertise, projects, growth, writing, contactLinks: publicContacts(contactLinks), settings };
 const sections = [
-  ['expertise', '专业能力', 'M4 4h16v16H4z M8 8h8v8H8z M8 1v3m8-3v3M8 20v3m8-3v3M1 8h3m-3 8h3M20 8h3m-3 8h3'],
-  ['projects', '项目实践', 'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5'],
-  ['growth', '持续成长', 'M3 20h18M5 16v-3m6 3v-6m6 6V9M3 10l6-5 4 2 7-5m-5 0h5v5'],
-  ['writing', '写作', 'M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M8 16l1-4L19 2l3 3-10 10zM16 5l3 3'],
-  ['contactLinks', '联系', 'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2zM3 7l9 7 9-7M3 18l6-6m6 0 6 6'],
+  ['expertise', settings.expertiseTitle, 'M4 4h16v16H4z M8 8h8v8H8z M8 1v3m8-3v3M8 20v3m8-3v3M1 8h3m-3 8h3M20 8h3m-3 8h3'],
+  ['projects', settings.projectsTitle, 'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5'],
+  ['growth', settings.growthTitle, 'M3 20h18M5 16v-3m6 3v-6m6 6V9M3 10l6-5 4 2 7-5m-5 0h5v5'],
+  ['writing', settings.writingNav, 'M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M8 16l1-4L19 2l3 3-10 10zM16 5l3 3'],
+  ['contactLinks', settings.contactNav, 'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2zM3 7l9 7 9-7M3 18l6-6m6 0 6 6'],
 ];
 ---
 
@@ -118,14 +119,14 @@ const sections = [
     el, i, head: el.querySelector('.head'), detail: el.querySelector('.detail')
   }));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const pi = Math.PI, rad = pi/180, step = 72*rad, speed = 8*rad;
+  const pi = Math.PI, rad = pi/180, step = 72*rad, speed = data.settings.orbitSpeed*rad;
   const clamp = (x,a=0,b=1) => Math.max(a, Math.min(b,x));
   const fade = x => (x=clamp(x), x*x*(3-2*x));
   const ease = x => 1-(1-clamp(x))**3;
   const stars = Array.from({length:300}, () => ({
     x:Math.random(), y:Math.random(), size:.4+Math.random()*.95, delay:Math.random()*.4
   }));
-  const initialLongitude=60, spin=4; // degrees per second, independent of the orbit
+  const initialLongitude=60, spin=data.settings.globeSpeed; // degrees per second, independent of the orbit
   let longitude=initialLongitude, coasts;
   let state='GROUND', session, frame=0, last=0, epoch=0, fast=false;
   let w,h,R,cx,cy,dpr,pw,ph,panelRadius,panelOffset, angle=0, velocity=0, drag=null, hot=-1;

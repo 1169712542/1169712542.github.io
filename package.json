@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
+    "studio": "node studio/server.mjs --open",
     "build": "astro build && node scripts/fix-static-paths.mjs",
     "check": "astro check",
     "test": "node --test"
