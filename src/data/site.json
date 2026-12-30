@@ -42,13 +42,36 @@
   ],
   "projects": [],
   "growth": [
-    { "label": "Java · Python · Linux · Spring", "detail": "回顾本科阶段接触的内容，整理成体系。", "status": "planned" },
-    { "label": "Vue · Docker", "detail": "系统学习并通过小型实践巩固。", "status": "planned" },
-    { "label": "算法", "detail": "持续刷题，训练问题分析与实现能力。", "status": "planned" },
-    { "label": "英语口语", "detail": "规律练习表达与交流。", "status": "planned" }
+    {
+      "label": "Java · Python · Linux · Spring",
+      "detail": "回顾本科阶段接触的内容，整理成体系。",
+      "status": "planned"
+    },
+    {
+      "label": "Vue · Docker",
+      "detail": "系统学习并通过小型实践巩固。",
+      "status": "planned"
+    },
+    {
+      "label": "算法",
+      "detail": "持续刷题，训练问题分析与实现能力。",
+      "status": "planned"
+    },
+    {
+      "label": "英语口语",
+      "detail": "规律练习表达与交流。",
+      "status": "in-progress"
+    }
   ],
   "contactLinks": [
-    { "label": "邮箱", "handle": "kerryjingzhou@gmail.com" },
-    { "label": "GitHub", "handle": "1169712542", "href": "https://github.com/1169712542" }
+    {
+      "label": "邮箱",
+      "handle": "kerryjingzhou@gmail.com"
+    },
+    {
+      "label": "GitHub",
+      "handle": "1169712542",
+      "href": "https://github.com/1169712542"
+    }
   ]
 }
