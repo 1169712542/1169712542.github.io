@@ -8,7 +8,7 @@ const writing = (await getCollection('writing'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .map(({ id, data }) => ({
     title: data.title, pubDate: data.pubDate.toISOString().slice(0, 10),
-    description: data.description, href: './writing/' + id + '.html',
+    description: data.description, href: './space/' + id + '.html',
   }));
 const { expertise, projects, growth, contactLinks } = site;
 const payload = { expertise, projects, growth, writing, contactLinks: publicContacts(contactLinks), settings };
@@ -158,7 +158,14 @@ const sections = [
              (key==='writing' && candidate.protocol==='file:')) url=candidate.href;
         } catch {}
       }
-      if (url) append(item,'a',title+' ↗').href=url;
+      if (url) {
+        const link=append(item,'a',title+' ↗');
+        link.href=url;
+        if (key==='writing') link.addEventListener('click',e=>{
+          if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey)
+            history.replaceState(history.state,'','#space-writing');
+        });
+      }
       else append(item,'strong',title);
       if (row.stack?.length) append(item,'small',row.stack.join(' · '));
       const body=row.description || row.summary || row.detail || row.handle;
@@ -627,6 +634,21 @@ const sections = [
     if(focus) draw(focus);
     canvas.style.cursor=state==='SPACE'?(drag?'grabbing':hot>=0?'pointer':'grab'):'default';
   }
+  // Only an explicit return link restores this view. Fresh home visits still start on the ground.
+  function restoreWriting() {
+    if(state!=='GROUND' || location.hash!=='#space-writing') return;
+    const panel=panels.find(p=>p.el.dataset.key==='writing');
+    if(!panel) return;
+    history.replaceState(history.state,'',location.pathname+location.search);
+    enter();
+    angle=panel.i*step;
+    state='SPACE'; panel.active=true;
+    choose(panel.i);
+    zoomStart-=500;
+    sky.style.opacity='1';
+  }
+  window.addEventListener('pageshow',restoreWriting);
+  restoreWriting();
   function tick(now) {
     frame=0;
     const dt=Math.max(0,(now-last)/1000), t=Math.max(0,(now-epoch)/1000);

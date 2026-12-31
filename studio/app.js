@@ -1,3 +1,5 @@
+import { formatEdit, continueList } from './markdown.mjs';
+import { createArticlePreview } from './article-preview.mjs';
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) =>
   String(value ?? '').replace(
@@ -12,7 +14,6 @@ if (token) {
 let model = null,
   section = 'profile',
   activeArticle = null,
-  articleTab = 'write',
   dirty = false,
   saving = false,
   loadingPreview = false,
@@ -75,7 +76,8 @@ function setDirty() {
   $('#save-button').disabled = false;
   revision++;
   clearTimeout(previewTimer);
-  previewTimer = setTimeout(updatePreview, 550);
+  if (liveWriting()) reader.update(active(), model.settings, 150);
+  else previewTimer = setTimeout(updatePreview, 550);
   if (section === 'writing') {
     clearTimeout(draftTimer);
     draftTimer = setTimeout(async () => {
@@ -249,12 +251,16 @@ function renderNav() {
           ? '<span class="side-count">' + model.site.projects.length + '</span>'
           : '');
     button.addEventListener('click', () => {
+      const wasWriting = liveWriting();
       section = id;
+      document.body.classList.remove('show-site');
       renderNav();
       renderEditor();
       $('.editor-pane').scrollTop = 0;
-      goSection();
-      if (id === 'writing' && !activeArticle && model.articles.length) selectArticle(0);
+      if (id !== 'writing') {
+        if (wasWriting) updatePreview();
+        else goSection();
+      }
     });
     area.append(button);
   }
@@ -457,124 +463,92 @@ function active() {
 }
 function selectArticle(index) {
   activeArticle = model.articles[index] || null;
-  articleTab = 'write';
   renderEditor();
 }
 
-function renderWriting() {
-  const article = active();
-  const tabs = model.articles
+function articleOptions() {
+  return model.articles
     .map(
       (a, i) =>
-        '<button type="button" class="article-tab' +
-        (a === article ? ' active' : '') +
-        '" data-select-article="' +
-        i +
-        '">' +
-        esc(a.title || a.slug) +
-        (a.draft ? ' · 草稿' : '') +
-        '</button>',
+        `<option value="${i}" ${a === active() ? 'selected' : ''}>${esc(a.title || a.slug)}${a.draft ? ' · 草稿' : ''}</option>`,
     )
     .join('');
-  const list =
-    '<div class="article-tabs">' +
-    tabs +
-    '</div><button class="add-button" type="button" data-action="new-article">＋ 新建文章</button>';
+}
+function renderWriting() {
+  activeArticle ??= model.articles[0] || null;
+  const article = active();
+  const picker = `
+    <div class="writing-head">
+      <h1 class="page-heading">文章管理</h1>
+      <button class="button secondary" type="button" data-action="new-article">＋ 新建文章</button>
+    </div>
+    ${
+      article
+        ? `<div class="writing-picker">
+      <select aria-label="切换文章" id="article-list">${articleOptions()}</select>
+      <button type="button" class="text-button remove-article" data-action="delete" data-type="articles" data-index="${model.articles.indexOf(article)}">删除文章</button>
+    </div>`
+        : ''
+    }`;
+  const editor = $('#editor');
   if (!article) {
-    page(
-      '文章管理',
-      '维护公开文章和本地草稿。正文支持 Markdown，草稿只保存在本机工作台。',
-      'WRITING / NOTES',
-      card(
-        '从这里开始',
-        list +
-          '<div class="empty-state" style="margin-top:12px"><strong>选择一篇文章或新建草稿</strong>右侧预览可查看文章在博客中的真实展示。</div>',
-      ),
-    );
+    editor.innerHTML =
+      '<div class="editor-inner">' + picker + '<div class="empty-state">新建一篇文章，开始写作。</div></div>';
     return;
   }
-  const idx = model.articles.indexOf(article);
-  const meta =
-    '<div class="data-card-fields">' +
-    field('文章标题', 'article.title', article.title, { full: true }) +
-    field('文章地址', 'article.slug', article.slug, {
-      help: '小写英文、数字与连字符，修改地址会更新文章链接。',
-    }) +
-    field('发布日期', 'article.pubDate', article.pubDate, { type: 'date' }) +
-    field('文章摘要', 'article.description', article.description, { type: 'textarea', full: true, rows: 2 }) +
-    '</div>' +
-    '<label class="publish-row" style="padding:10px 1px"><input id="draft-toggle" type="checkbox" ' +
-    (article.draft ? 'checked' : '') +
-    '><span>仅存为本地草稿，不公开</span><span class="kind">草稿不会出现在网站上</span></label>';
-  const toolbar =
-    '<div class="article-toolbar">' +
-    [
-      ['**', '加粗'],
-      ['_', '斜体'],
-      ['## ', '标题'],
-      ['- ', '列表'],
-      ['> ', '引用'],
-      ['[文字](https://链接)', '链接'],
-      ['```\n\n```', '代码块'],
-    ]
-      .map(
-        ([prefix, label]) =>
-          '<button class="tool" type="button" data-md="' +
-          esc(prefix) +
-          '" title="' +
-          esc(label) +
-          '">' +
-          esc(label) +
-          '</button>',
-      )
-      .join('') +
-    '<span class="char-count" id="char-count">' +
-    article.body.length +
-    ' 字</span></div>';
-  const body =
-    articleTab === 'write'
-      ? toolbar +
-        '<textarea id="article-body" class="markdown-editor" placeholder="开始记录你的想法……">' +
-        esc(article.body) +
-        '</textarea>'
-      : '<iframe class="article-preview" title="Markdown 正文预览" sandbox="" referrerpolicy="no-referrer"></iframe>';
-  const content =
-    '<div class="data-card-head"><strong>' +
-    esc(article.title || '未命名文章') +
-    '</strong>' +
-    '<button type="button" class="icon-button danger" data-action="delete" data-type="articles" data-index="' +
-    idx +
-    '" aria-label="删除文章">×</button>' +
-    '</div>' +
-    meta +
-    '<div class="inline-actions"><button class="link-button article-tab' +
-    (articleTab === 'write' ? ' active' : '') +
-    '" type="button" data-tab="write">Markdown 编辑</button><button class="link-button article-tab' +
-    (articleTab === 'preview' ? ' active' : '') +
-    '" type="button" data-tab="preview">正文预览</button></div>' +
-    body;
-  page(
-    '文章管理',
-    '维护公开文章和本地草稿。正文支持 Markdown，草稿只保存在本机工作台。',
-    'WRITING / NOTES',
-    card('文章内容', list) +
-      startCard('编辑文章', String(idx + 1).padStart(2, '0'), '保存后更新文章页和首页文章列表', content),
-  );
-}
-async function previewMarkdown(frame) {
-  try {
-    const { html } = await api('markdown', { text: active().body });
-    if (!frame.isConnected) return;
-    frame.srcdoc = `<!doctype html><html lang="zh-CN"><head>
-    <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
-    <style>body{font:15px/1.9 system-ui;color:#283831;overflow-wrap:anywhere;margin:0}h1,h2,h3{line-height:1.4}blockquote{border-left:3px solid #59856c;margin-left:0;padding:0 1em;color:#57705f}a{color:#376450}pre,code{background:#f1f4ef;padding:.2em}pre{padding:.8em;overflow:auto}table{border-collapse:collapse}td,th{padding:.45em;border:1px solid #ddd}</style></head><body>${html}</body></html>`;
-  } catch (e) {
-    toast(e.message, true);
-  }
+  const buttons = [
+    ['bold', '<b>B</b><span>加粗</span>', '加粗 · Ctrl+B'],
+    ['italic', '<i>I</i><span>斜体</span>', '斜体 · Ctrl+I'],
+    ['strike', '<s>删除线</s>', '删除线'],
+    ['h2', 'H2<span>标题</span>', '二级标题'],
+    ['h3', 'H3<span>标题</span>', '三级标题'],
+    ['quote', '引用', '引用段落'],
+    ['link', '链接', '插入链接 · Ctrl+K'],
+    ['bullets', '列表', '无序列表'],
+    ['ordered', '编号', '有序列表'],
+    ['task', '任务', '任务清单'],
+    ['inline', '<span>行内</span>代码', '行内代码'],
+    ['block', '代码块', '插入代码块'],
+    ['table', '表格', '插入表格'],
+    ['rule', '分割线', '插入分割线'],
+  ]
+    .map(
+      ([command, label, title]) =>
+        `<button class="tool" type="button" data-md="${command}" aria-label="${title}" title="${title}">${label}</button>`,
+    )
+    .join('');
+  editor.innerHTML = `<div class="editor-inner">
+    ${picker}
+    <section class="writing-sheet">
+      <input class="writing-title" aria-label="文章标题" data-path="article.title" value="${esc(article.title)}" placeholder="文章标题">
+      <div class="writing-controls">
+        <label><input id="draft-toggle" type="checkbox" ${article.draft ? 'checked' : ''}> 仅存为本地草稿</label>
+        <button class="text-button mobile-jump" id="jump-article" type="button">查看预览 ↓</button>
+      </div>
+      <details class="note-info" ${article.description ? '' : 'open'}>
+        <summary>摘要、日期与地址</summary>
+        <div class="fields">
+          ${field('文章摘要', 'article.description', article.description, { type: 'textarea', full: true, rows: 2, placeholder: '一句话概括这篇文章' })}
+          ${field('发布日期', 'article.pubDate', article.pubDate, { type: 'date' })}
+          ${field('文章地址', 'article.slug', article.slug, { help: '小写英文、数字与连字符' })}
+        </div>
+      </details>
+      <div class="article-toolbar" role="group" aria-label="Markdown 格式工具">${buttons}</div>
+      <textarea id="article-body" aria-label="Markdown 正文" class="markdown-editor" placeholder="在这里写下你的想法……"></textarea>
+      <div class="writing-controls writing-foot">
+        <details><summary>Markdown 提示</summary>
+        <p>回车换行，空行分段。列表末尾回车续写，再按一次结束列表。选中文字后点击加粗、斜体或删除线，再点一次可取消。选中多行可批量设置标题、列表或引用。</p>
+        <p>把任务前的 [ ] 改成 [x] 即可标记完成。Ctrl / ⌘ + B 加粗，I 斜体，K 插入链接，Z 撤销，S 保存。</p>
+        </details>
+        <span id="char-count">${article.body.length} 字符</span>
+      </div>
+    </section>
+  </div>`;
+  $('#article-body').value = article.body;
 }
 function updateArticleTab() {
   const a = active(),
-    tab = $('#editor [data-select-article].active');
+    tab = $('#article-list option:checked');
   if (tab && a) tab.textContent = (a.title || a.slug) + (a.draft ? ' · 草稿' : '');
 }
 function renderSettings() {
@@ -663,11 +637,11 @@ function renderEditor() {
       settings: renderSettings,
     })[section] || renderProfile
   )();
+  document.body.classList.toggle('writing-mode', section === 'writing');
   bindFields();
+  if (liveWriting()) reader.update(active(), model.settings);
 }
 function bindFields() {
-  const markdownFrame = $('#editor iframe.article-preview');
-  if (markdownFrame) previewMarkdown(markdownFrame);
   for (const input of $('#editor').querySelectorAll('[data-path]')) {
     input.addEventListener('input', () => updateField(input));
   }
@@ -677,18 +651,12 @@ function bindFields() {
     );
   for (const b of $('#editor').querySelectorAll('[data-add]'))
     b.addEventListener('click', () => addItem(b.dataset.add));
-  for (const b of $('#editor').querySelectorAll('[data-select-article]'))
-    b.addEventListener('click', () => selectArticle(b.dataset.selectArticle));
-  for (const b of $('#editor').querySelectorAll('[data-tab]'))
-    b.addEventListener('click', () => {
-      articleTab = b.dataset.tab;
-      renderEditor();
-    });
+  bindWritingTools();
   $('#editor')
     .querySelector('#article-body')
     ?.addEventListener('input', (e) => {
       active().body = e.target.value;
-      $('#char-count').textContent = e.target.value.length + ' 字';
+      $('#char-count').textContent = e.target.value.length + ' 字符';
       setDirty();
     });
   $('#editor')
@@ -804,9 +772,6 @@ function bindFields() {
         renderEditor();
       };
     });
-  $('#editor')
-    .querySelectorAll('[data-md]')
-    .forEach((b) => b.addEventListener('click', () => insertMarkdown(b.dataset.md)));
 }
 function updateField(el) {
   const value = el.type === 'checkbox' ? el.checked : el.value,
@@ -814,7 +779,6 @@ function updateField(el) {
   if (path.startsWith('article.')) {
     const key = path.slice(8);
     active()[key] = value;
-    if (key === 'title') $('#editor .data-card-head strong').textContent = value || '未命名文章';
     updateArticleTab();
   } else if (path.startsWith('row.')) {
     const parts = path.split('.'),
@@ -885,9 +849,10 @@ function createArticle() {
   };
   model.articles.push(a);
   activeArticle = a;
-  articleTab = 'write';
+  document.body.classList.remove('show-site');
   setDirty();
   renderEditor();
+  $('.writing-title').select();
 }
 let avatarSource = null,
   panX = 0.5,
@@ -929,27 +894,128 @@ function drawAvatar() {
   $('#zoom-value').textContent = Math.round(zoom * 100) + '%';
   setDirty();
 }
-function insertMarkdown(mark) {
+const reader = createArticlePreview($('#article-preview'), $('#article-state'), api);
+function liveWriting() {
+  return section === 'writing' && !document.body.classList.contains('show-site');
+}
+function showWebsite(on) {
+  document.body.classList.toggle('show-site', on);
+  if (on) updatePreview();
+  else reader.update(active(), model.settings);
+}
+$('#show-site').addEventListener('click', () => showWebsite(true));
+$('#show-article').addEventListener('click', () => showWebsite(false));
+$('#back-editor').addEventListener('click', () => $('#article-body')?.scrollIntoView({ block: 'center' }));
+for (const b of document.querySelectorAll('[data-theme]'))
+  b.addEventListener('click', () => {
+    for (const other of document.querySelectorAll('[data-theme]')) {
+      other.classList.toggle('active', b === other);
+      other.setAttribute('aria-pressed', String(b === other));
+    }
+    reader.theme(b.dataset.theme === 'space');
+  });
+
+function bindWritingTools() {
   const area = $('#article-body');
   if (!area) return;
-  const a = active(),
-    start = area.selectionStart,
-    end = area.selectionEnd,
-    selected = area.value.slice(start, end) || '文字';
-  let value = mark;
-  if (mark === '**') value = '**' + selected + '**';
-  else if (mark === '_') value = '_' + selected + '_';
-  else if (mark === '## ') value = '## ' + selected;
-  else if (mark === '- ') value = '- ' + selected;
-  else if (mark === '> ') value = '> ' + selected;
-  else if (mark.startsWith('[')) value = '[' + selected + '](https://链接)';
-  else if (mark.startsWith('`')) value = '```text\n' + selected + '\n```';
-  area.setRangeText(value, start, end, 'select');
-  a.body = area.value;
-  $('#char-count').textContent = a.body.length + ' 字';
-  setDirty();
-  area.focus();
+  $('#article-list').addEventListener('change', (e) => selectArticle(Number(e.target.value)));
+  $('#jump-article').addEventListener('click', () =>
+    $(liveWriting() ? '.writing-preview' : '.site-preview').scrollIntoView({ block: 'end' }),
+  );
+  for (const button of document.querySelectorAll('[data-md]')) {
+    button.addEventListener('mousedown', (e) => e.preventDefault());
+    button.addEventListener('click', () => insertMarkdown(button.dataset.md));
+  }
+  area.addEventListener('scroll', () => reader.syncScroll(area));
+  area.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.altKey || e.shiftKey) return;
+    if (!e.ctrlKey && !e.metaKey) {
+      if (e.key === 'Enter' && area.selectionStart === area.selectionEnd) {
+        const edit = continueList(area.value, area.selectionStart);
+        if (edit) {
+          e.preventDefault();
+          applyEdit(area, edit);
+        }
+      }
+      return;
+    }
+    const command = { b: 'bold', i: 'italic', k: 'link' }[e.key.toLowerCase()];
+    if (command) {
+      e.preventDefault();
+      insertMarkdown(command);
+    }
+  });
 }
+function applyEdit(area, edit) {
+  area.focus({ preventScroll: true });
+  area.setSelectionRange(edit.from, edit.to);
+  // setRangeText skips the browser's undo stack. Prefer insertText while it is supported.
+  if (!document.execCommand?.('insertText', false, edit.insert)) {
+    area.setRangeText(edit.insert, edit.from, edit.to, 'end');
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  area.setSelectionRange(edit.start, edit.end);
+}
+function insertMarkdown(command) {
+  const area = $('#article-body');
+  const start = area.selectionStart,
+    end = area.selectionEnd;
+  if (command !== 'link' && command !== 'block')
+    return applyEdit(area, formatEdit(area.value, start, end, command));
+  const dialog = $('#format-dialog'),
+    form = $('#format-form');
+  const link = command === 'link';
+  $('#format-title').textContent = link ? '插入链接' : '插入代码块';
+  const languages = [
+    'text',
+    'js',
+    'ts',
+    'python',
+    'java',
+    'kotlin',
+    'html',
+    'css',
+    'json',
+    'sql',
+    'bash',
+    'c',
+    'cpp',
+    'go',
+    'rust',
+    'yaml',
+    'markdown',
+  ];
+  const selected = area.value.slice(start, end);
+  $('#format-fields').innerHTML = link
+    ? '<label class="field full"><span>链接文字</span><input name="label" required value="' +
+      esc(selected) +
+      '"></label>' +
+      '<label class="field full"><span>链接地址</span><input name="url" required placeholder="https://、mailto: 或 #标题"></label>'
+    : '<label class="field full"><span>代码语言</span><select name="language">' +
+      languages
+        .map((lang) => '<option value="' + lang + '">' + (lang === 'text' ? '纯文本' : lang) + '</option>')
+        .join('') +
+      '</select></label>';
+  $('#format-error').textContent = '';
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    const option = link ? values : values.language;
+    let edit;
+    try {
+      edit = formatEdit(area.value, start, end, command, option);
+    } catch (error) {
+      $('#format-error').textContent = error.message;
+      return;
+    }
+    dialog.close();
+    applyEdit(area, edit);
+  };
+  dialog.showModal();
+  form.elements.namedItem(link ? (selected ? 'url' : 'label') : 'language').focus();
+}
+for (const b of document.querySelectorAll('#format-form button[type="button"]'))
+  b.addEventListener('click', () => $('#format-dialog').close());
 
 function goSection() {
   if (!previewURL) return;
@@ -967,6 +1033,7 @@ function goSection() {
 function fitPreview() {
   const stage = $('#preview-stage'),
     frame = $('#preview-frame');
+  if (!stage.clientWidth) return;
   const width = stage.classList.contains('mobile') ? 375 : 1220;
   const scale = Math.max(0.01, Math.min(1, stage.clientWidth / width));
   frame.style.width = width + 'px';
@@ -1009,7 +1076,7 @@ async function updatePreview() {
     $('#preview-stage .preview-loading').classList.add('hidden');
   } finally {
     loadingPreview = false;
-    if (previewAgain || revision !== started) {
+    if (!liveWriting() && (previewAgain || revision !== started)) {
       previewAgain = false;
       clearTimeout(previewTimer);
       previewTimer = setTimeout(updatePreview, 250);
@@ -1039,10 +1106,15 @@ async function save() {
     dirty = false;
     setStatus('所有修改已保存', 'saved');
     renderNav();
-    renderEditor();
+    // Saving may reorder articles by date. Keep the live textarea and its undo history.
+    if (active() && $('#article-body')?.value === active().body) {
+      $('#article-list').innerHTML = articleOptions();
+      $('.remove-article').dataset.index = model.articles.indexOf(active());
+      if (liveWriting()) reader.update(active(), model.settings);
+    } else renderEditor();
     toast('内容已保存到本地博客文件。');
     clearTimeout(previewTimer);
-    updatePreview();
+    if (!liveWriting()) updatePreview();
   } catch (e) {
     setStatus('保存未完成', 'error');
     toast(e.message, true);
@@ -1052,7 +1124,7 @@ async function save() {
   }
 }
 function setDevice(device) {
-  for (const b of document.querySelectorAll('.device')) {
+  for (const b of document.querySelectorAll('[data-device]')) {
     const on = b.dataset.device === device;
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', String(on));
@@ -1304,13 +1376,15 @@ $('#undo-button').addEventListener('click', async () => {
   }
 });
 $('#save-button').addEventListener('click', save);
-$('#preview-button').addEventListener('click', () => updatePreview());
+$('#preview-button').addEventListener('click', () =>
+  liveWriting() ? reader.update(active(), model.settings) : updatePreview(),
+);
 $('#open-preview').addEventListener('click', () => {
   if (previewURL) window.open(previewURL, '_blank', 'noopener,noreferrer');
   else toast('实时预览正在准备。');
 });
 document
-  .querySelectorAll('.device')
+  .querySelectorAll('[data-device]')
   .forEach((b) => b.addEventListener('click', () => setDevice(b.dataset.device)));
 $('#publish-button').addEventListener('click', openPublish);
 $('#check-button').addEventListener('click', checkPublish);
@@ -1327,6 +1401,10 @@ window.addEventListener('beforeunload', (e) => {
 });
 window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    if (document.querySelector('dialog[open]')) {
+      e.preventDefault();
+      return;
+    }
     e.preventDefault();
     save();
   }

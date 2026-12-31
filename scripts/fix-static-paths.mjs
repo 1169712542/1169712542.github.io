@@ -18,7 +18,10 @@ async function visit(directory) {
     const relativeDirectory = path.relative(path.dirname(absolutePath), outputDirectory);
     const prefix = relativeDirectory ? `${relativeDirectory.replaceAll(path.sep, '/')}/` : './';
     const html = await readFile(absolutePath, 'utf8');
-    const adjustedHtml = html.replaceAll('"/_astro/', `"${prefix}_astro/`).replaceAll("'/_astro/", `'${prefix}_astro/`);
+    const adjustedHtml = html
+      .replaceAll('"/_astro/', `"${prefix}_astro/`)
+      .replaceAll("'/_astro/", `'${prefix}_astro/`)
+      .trimEnd();
     await writeFile(absolutePath, adjustedHtml);
   }
 }

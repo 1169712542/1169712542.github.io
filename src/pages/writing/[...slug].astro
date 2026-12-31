@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import settings from '../../data/settings.json';
+import '../../styles/prose.css';
 
 export async function getStaticPaths() {
   const entries = await getCollection('writing');
@@ -36,11 +37,10 @@ const { Content } = await render(entry);
   .mobile-back { display: none; }
   .article-main { max-width: 720px; margin: 0 auto; padding: 96px 0 110px; }
   .article-main .eyebrow { margin-bottom: 18px; }
-  h1 { margin: 0 0 14px; font-size: clamp(38px, 7vw, 62px); line-height: 1.2; letter-spacing: -.06em; }
+  .article-main > h1 { margin: 0 0 14px; font-size: clamp(38px, 7vw, 62px); line-height: 1.2; letter-spacing: -.06em; overflow-wrap:anywhere; }
   .article-description { color: var(--muted); font-size: 16px; line-height: 1.8; }
   time { color: var(--muted); font-size: 11px; }
-  .prose { margin-top: 52px; color: #343b36; font-size: 16px; line-height: 2; }
-  .prose :global(p) { margin: 0 0 1.5em; }
+  .prose { margin-top: 52px; }
   .site-footer a { text-decoration: none; }
   @media (max-width: 720px) { .article-main { padding: 68px 0 80px; } }
   @media (max-width: 520px) { .article-header .back-link { display: none; } .mobile-back { display: inline-block; margin-bottom: 44px; } }

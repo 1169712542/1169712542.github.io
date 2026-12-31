@@ -1,0 +1,87 @@
+/* The two Astro pages and Studio's sandboxed preview use the same type scale. */
+.prose {
+  --text: #343b36;
+  --heading: #192d24;
+  --link: #096447;
+  --rule: #ccd6ce;
+  --tint: #1556370c;
+  --aside: #435e50;
+  color: var(--text);
+  font: 16px/2 'DM Sans', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  font-synthesis: weight style;
+  overflow-wrap: anywhere;
+}
+.space-reader .prose {
+  --text: #c9d9e7;
+  --heading: #f0fbff;
+  --link: #82e1fa;
+  --rule: #85c6e637;
+  --tint: #63c1ee0e;
+  --aside: #aed0e3;
+}
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose p, .prose ul, .prose ol, .prose pre, .prose blockquote, .prose table { margin: 0 0 1.5em; }
+.prose :is(h1,h2,h3,h4,h5,h6) {
+  color: var(--heading);
+  margin: 1.85em 0 .65em;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -.02em;
+  scroll-margin-top: 5rem;
+}
+.prose h1 { font-size: 1.95em; }
+.prose h2 { font-size: 1.55em; }
+.prose h3 { font-size: 1.25em; }
+.prose :is(h4,h5,h6) { font-size: 1.08em; }
+.prose strong { font-weight: 750; color: var(--heading); }
+.prose em { font-style: italic; }
+.prose del { opacity: .72; }
+.prose a { color: var(--link); text-decoration: underline; text-underline-offset: .22em; }
+.prose a:hover { text-decoration-thickness: 2px; }
+.prose a:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+.prose :is(ul,ol) { padding-left: 1.6em; }
+.prose li::marker { color: var(--link); font-weight: 600; }
+.prose li + li { margin-top: .25em; }
+.prose li > :is(ul,ol,p) { margin: .25em 0; }
+.prose ul:has(> .task-list-item) { padding-left: .15em; }
+.prose .task-list-item { list-style: none; }
+.prose .task-list-item input { accent-color: var(--link); margin: 0 .55em 0 0; vertical-align: middle; }
+.prose blockquote {
+  padding: .85em 1.3em;
+  border-left: 3px solid var(--link);
+  border-radius: 0 .5em .5em 0;
+  color: var(--aside);
+  background: var(--tint);
+}
+.prose blockquote > :last-child { margin-bottom: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 2.4em 0; }
+.prose code { font: .91em/1.7 'Cascadia Code', Consolas, monospace; }
+.prose :not(pre) > code {
+  color: var(--link);
+  border: 1px solid var(--rule);
+  background: var(--tint);
+  padding: .12em .35em;
+  border-radius: .3em;
+  white-space: break-spaces;
+}
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 1.1em 1.25em;
+  border: 1px solid var(--rule);
+  border-radius: .65em;
+  line-height: 1.65;
+  tab-size: 4;
+  background: #18252c;
+  color: #d6ebf8;
+}
+.prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; line-height: 1.6; }
+.prose :is(th,td) { min-width: 6em; border: 1px solid var(--rule); padding: .55em .95em; }
+.prose th { background: var(--tint); color: var(--heading); font-weight: 700; }
+.prose img { max-width: 100%; height: auto; border-radius: .5em; }
+@media (max-width: 540px) {
+  .prose { font-size: 15px; line-height: 1.95; }
+  .prose blockquote { padding: .75em 1em; }
+  .prose pre { padding: .9em; }
+}

@@ -37,9 +37,10 @@
       <main class="editor-pane">
         <div id="editor"></div>
       </main>
-      <aside class="preview-pane">
+      <aside class="preview-pane site-preview">
         <div class="preview-head">
           <div><strong>实时预览</strong><span id="preview-state">同步编辑内容</span></div>
+          <button class="text-button" type="button" id="show-article">返回正文</button>
           <div class="device-switch" role="group" aria-label="预览设备">
             <button class="device active" data-device="desktop" type="button" aria-pressed="true">
               桌面
@@ -59,8 +60,40 @@
           ><button id="open-preview" class="text-button" type="button">新窗口查看 ↗</button>
         </div>
       </aside>
+      <aside class="preview-pane writing-preview" aria-label="文章预览">
+        <div class="preview-head">
+          <div><strong>正文预览</strong><span id="article-state" role="status"></span></div>
+          <div class="device-switch" role="group" aria-label="预览样式">
+            <button type="button" class="device active" data-theme="ground" aria-pressed="true">地面</button>
+            <button type="button" class="device" data-theme="space" aria-pressed="false">宇宙</button>
+            <button type="button" class="device" id="show-site">整站 ↗</button>
+          </div>
+        </div>
+        <iframe
+          id="article-preview"
+          title="Markdown 正文预览"
+          sandbox="allow-same-origin"
+          referrerpolicy="no-referrer"
+        ></iframe>
+        <div class="preview-foot">
+          <span>仅本机预览 · 文章链接和图片请在整站中查看</span>
+          <button type="button" class="text-button mobile-jump" id="back-editor">↑ 返回编辑</button>
+        </div>
+      </aside>
     </div>
     <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <dialog id="format-dialog" class="modal" aria-labelledby="format-title">
+      <form class="modal-card" id="format-form">
+        <button type="button" class="modal-close" aria-label="关闭">×</button>
+        <h2 id="format-title"></h2>
+        <div id="format-fields" class="fields"></div>
+        <p id="format-error" role="alert"></p>
+        <div class="modal-actions">
+          <button class="button secondary" type="button">取消</button>
+          <button class="button primary" type="submit">插入</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="history-dialog" class="modal">
       <form method="dialog" class="modal-card">
         <button class="modal-close" aria-label="关闭" value="cancel">×</button>

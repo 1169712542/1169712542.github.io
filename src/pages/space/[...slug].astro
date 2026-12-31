@@ -1,0 +1,61 @@
+---
+import { getCollection, render } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import settings from '../../data/settings.json';
+import '../../styles/prose.css';
+import '../../styles/space-reader.css';
+
+export async function getStaticPaths() {
+  if (!settings.cosmicEnabled) return [];
+  const entries = (await getCollection('writing')).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+  return entries.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: { entry, next: entries[index + 1] },
+  }));
+}
+const { entry, next } = Astro.props;
+const { Content } = await render(entry);
+const date = entry.data.pubDate.toISOString().slice(0, 10);
+const back = '../index.html#space-writing';
+---
+
+<SiteLayout title={entry.data.title + ' | ' + settings.footerName} description={entry.data.description}>
+  <div class="space-reader">
+    <div class="sky-art" aria-hidden="true">
+      <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="star-map" width="710" height="613" patternUnits="userSpaceOnUse">
+            {Array.from({length: 108}, (_, i) => (
+              <circle cx={(i * 211 + i ** 2 * 61) % 707} cy={(i * 103 + i ** 2 * 11) % 611}
+                r={i % 13 === 0 ? 1.15 : .58} opacity={.21 + (i * 37 % 57) / 100} fill="#ccefff" />
+            ))}
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#star-map)"/>
+      </svg>
+      <div class="planet"><i></i></div>
+    </div>
+    <header class="reader-bar">
+      <a class="return-link" href={back}>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>
+        返回{settings.writingNav}
+      </a>
+      <a class="light-link" href={'../writing/' + entry.id + '.html'}>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        地面阅读
+      </a>
+    </header>
+    <main class="reader-column">
+      <div class="reader-title">
+        <div class="reader-meta"><span>{settings.writingTitle}</span><time datetime={date}>{date}</time></div>
+        <h1>{entry.data.title}</h1>
+        <p>{entry.data.description}</p>
+      </div>
+      <article class="prose"><Content /></article>
+      <footer class="reader-end">
+        <a href={back}>← 所有文章</a>
+        {next && <a href={'./' + next.id + '.html'}>下一篇 · {next.data.title} →</a>}
+      </footer>
+    </main>
+  </div>
+</SiteLayout>

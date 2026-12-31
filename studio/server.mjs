@@ -16,6 +16,7 @@ import {
   IMAGE,
 } from './content.mjs';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import config from '../astro.config.mjs';
 import { Publisher, plan } from './publish.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,6 +28,8 @@ process.env.ASTRO_TELEMETRY_DISABLED = '1';
 const assets = {
   '/': ['index.html', 'text/html'],
   '/app.js': ['app.js', 'text/javascript'],
+  '/markdown.mjs': ['markdown.mjs', 'text/javascript'],
+  '/article-preview.mjs': ['article-preview.mjs', 'text/javascript'],
   '/app.css': ['app.css', 'text/css'],
 };
 let preview, origin;
@@ -122,6 +125,12 @@ async function routes(req, res) {
     if (path === '/api/data') return reply(res, 200, (await loadData(root)).model);
     if (path === '/api/plan') return reply(res, 200, await plan(root));
     if (path === '/api/history') return reply(res, 200, await local(root, 'history', []));
+    if (path === '/api/markdown-style') {
+      const styles = await Promise.all(
+        ['prose.css', 'space-reader.css'].map((file) => readFile(join(root, 'src/styles', file), 'utf8')),
+      );
+      return reply(res, 200, { css: styles.join('\n') });
+    }
     if (path === '/api/job') {
       const job = publisher.job;
       const { promise, ...info } = job || {};
@@ -133,7 +142,7 @@ async function routes(req, res) {
       if (path === '/api/preview') return updatePreview(data);
       if (path === '/api/drafts') return saveDrafts(root, data);
       if (path === '/api/markdown') {
-        markdown ??= await createMarkdownProcessor({ syntaxHighlight: false });
+        markdown ??= await createMarkdownProcessor(config.markdown);
         return { html: (await markdown.render(data.text)).code };
       }
       requireThat(!publisher.job || publisher.job.done, '正在检查或发布，请稍后再试');
