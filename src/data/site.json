@@ -22,10 +22,10 @@
       "status": "current"
     },
     {
-      "category": "开发实践",
-      "label": "Android 开发",
-      "description": "具备安卓应用开发能力。",
-      "status": "current"
+      "category": "技术接触",
+      "label": "Java · Python · Linux · Spring",
+      "description": "本科阶段有过接触，计划逐个回顾并系统整理。",
+      "status": "exposure"
     },
     {
       "category": "AI 应用",
@@ -34,13 +34,22 @@
       "status": "current"
     },
     {
-      "category": "技术接触",
-      "label": "Java · Python · Linux · Spring",
-      "description": "本科阶段有过接触，计划逐个回顾并系统整理。",
-      "status": "exposure"
+      "category": "开发实践",
+      "label": "Android 开发",
+      "description": "具备安卓应用开发能力。",
+      "status": "current"
     }
   ],
-  "projects": [],
+  "projects": [
+    {
+      "title": "DSH个人预设Daylight",
+      "summary": "记忆即服务。AI记忆系统最难调试的往往不是显式的错误，而是随时间积累的隐性偏差。想要实现一个可以随着用户使用变得越来越顺手的agent，数据的规范化、去重、元数据标记、存储方式、遗忘机制和预算这些方面都很重要。",
+      "stack": [
+        "Deepseek Harness"
+      ],
+      "href": "https://github.com/1169712542/dsh-daylight"
+    }
+  ],
   "growth": [
     {
       "label": "Java · Python · Linux · Spring",
@@ -50,7 +59,7 @@
     {
       "label": "Vue · Docker",
       "detail": "系统学习并通过小型实践巩固。",
-      "status": "planned"
+      "status": "in-progress"
     },
     {
       "label": "算法",
